@@ -1,0 +1,53 @@
+version: "3.9"
+
+services:
+
+  # ── FastAPI backend ────────────────────────────────────────────────────────
+  api:
+    build: .
+    container_name: stock_api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data      # persist downloaded stock data & plots
+      - ./models:/app/models  # persist trained model checkpoints
+    environment:
+      - PYTHONPATH=/app
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ── Streamlit dashboard ────────────────────────────────────────────────────
+  dashboard:
+    build: .
+    container_name: stock_dashboard
+    command: streamlit run dashboard/app.py --server.port 8501 --server.address 0.0.0.0
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+    environment:
+      - PYTHONPATH=/app
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  # ── Redis cache (optional, for prediction caching) ─────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: stock_redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped

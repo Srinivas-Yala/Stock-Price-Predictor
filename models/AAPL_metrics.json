@@ -1,0 +1,10 @@
+{
+  "ticker": "AAPL",
+  "model_type": "lstm",
+  "rmse": 4.0994,
+  "mae": 2.9323,
+  "trend_accuracy": 0.5,
+  "epochs_trained": 59,
+  "best_val_loss": 0.000614,
+  "model_path": "C:\\stock_prediction_project\\stock_prediction_project\\models\\AAPL_lstm.pt"
+}
